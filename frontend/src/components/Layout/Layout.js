@@ -2,7 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { getProfile } from '../../services/api';
 import { logout, getUser } from '../../utils/auth';
-import { FaHome, FaFileAlt, FaPoll, FaChartBar, FaCog, FaQuestionCircle, FaBell, FaMapMarkerAlt } from 'react-icons/fa';
+import { FaHome, FaFileAlt, FaPoll, FaChartBar, FaCog, FaQuestionCircle, FaMapMarkerAlt } from 'react-icons/fa';
+import NotificationDropdown from '../Notifications/NotificationDropdown';
 import './Layout.css';
 
 const Layout = ({ children }) => {
@@ -25,7 +26,11 @@ const Layout = ({ children }) => {
 
   const handleLogout = () => {
     logout();
-    navigate('/login');
+    navigate('/login', { replace: true });
+  };
+
+  const handleProfileClick = () => {
+    navigate('/settings');
   };
 
   const getActiveTab = () => {
@@ -42,8 +47,8 @@ const Layout = ({ children }) => {
 
   // Determine correct dashboard route based on user type
   const getDashboardRoute = () => {
-    if ((user?.userType || '').toLowerCase() === 'official') return '/official-dashboard';
-    return '/citizen-dashboard';
+    // Single dashboard route; dashboard component renders per role
+    return '/dashboard';
   };
 
   const badgeLabel =
@@ -60,11 +65,10 @@ const Layout = ({ children }) => {
           <h1 className="top-logo-text">Civix</h1>
         </div>
         <div className="top-bar-actions">
-          <button className="notification-btn">
-            <FaBell />
-            <span className="notification-badge">3</span>
+          <NotificationDropdown />
+          <button className="profile-btn-top" onClick={handleProfileClick}>
+            {user?.fullName?.charAt(0).toUpperCase()}
           </button>
-          <button className="profile-btn-top">{user?.fullName?.charAt(0).toUpperCase()}</button>
           <button className="logout-btn" onClick={handleLogout}>
             Logout
           </button>

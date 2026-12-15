@@ -15,6 +15,7 @@ import Dashboard from './pages/Dashboard/Dashboard';
 import Petitions from './pages/Petitions/Petitions';
 import Polls from './pages/Polls/Polls';
 import Reports from './pages/Reports/Reports';
+import Settings from './pages/Settings/Settings';
 import ProtectedRoute from './components/ProtectedRoute/ProtectedRoute';
 import { isAuthenticated } from './utils/auth';
 import './App.css';
@@ -120,10 +121,7 @@ function App() {
           path="/settings"
           element={
             <ProtectedRoute>
-              <div style={{ padding: '40px', textAlign: 'center' }}>
-                <h2>Settings Page - Coming Soon</h2>
-                <p>This page is under development</p>
-              </div>
+              <Settings />
             </ProtectedRoute>
           }
         />

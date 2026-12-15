@@ -36,9 +36,27 @@ app.use("/api/officer/dashboard", require("./routes/officerDashboard"));
 app.use("/api/citizen/dashboard", require("./routes/citizenDashboard"));
 app.use("/api/reports", require("./routes/reportRoutes"));
 
+// Settings routes
+app.use("/api/citizen/settings", require("./routes/citizenSettings"));
+app.use("/api/official/settings", require("./routes/officialSettings"));
+
 // Test route
 app.get('/', (req, res) => {
   res.json({ message: 'Civix API is running' });
+});
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Error handling middleware
+app.use((err, req, res, next) => {
+  console.error('Server Error:', err);
+  res.status(err.status || 500).json({
+    message: err.message || 'Internal server error',
+    ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+  });
 });
 
 const PORT = process.env.PORT || 5000;

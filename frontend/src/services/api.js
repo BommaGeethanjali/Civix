@@ -3,6 +3,9 @@ import axios from 'axios';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000/api';
 
+
+
+
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -20,6 +23,37 @@ api.interceptors.request.use(
     return config;
   },
   (error) => {
+    return Promise.reject(error);
+  }
+);
+
+// Handle response errors
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    // Network error - backend not reachable
+    if (error.code === 'ERR_NETWORK' || error.message === 'Network Error') {
+      console.error('Backend connection error:', error);
+      error.response = {
+        data: { message: 'Cannot connect to server. Please ensure the backend is running on port 5000.' },
+        status: 503
+      };
+    }
+    // No response from server
+    if (!error.response) {
+      console.error('No response from server:', error);
+      error.response = {
+        data: { message: 'Server is not responding. Please check if the backend server is running.' },
+        status: 503
+      };
+    }
+    // Unauthorized - token expired or invalid
+    if (error.response?.status === 401) {
+      console.error('Authentication error:', error);
+      // Optionally clear token and redirect to login
+      localStorage.removeItem('token');
+      localStorage.removeItem('userId');
+    }
     return Promise.reject(error);
   }
 );
@@ -82,5 +116,23 @@ export const getReports = (filters = {}) =>
 
 // Citizen Dashboard
 export const getCitizenDashboard = () => api.get('/citizen/dashboard');
+
+// ---------- SETTINGS ----------
+
+// Citizen Settings
+export const getCitizenSettings = () => api.get('/citizen/settings');
+export const updateCitizenProfile = (data) => api.put('/citizen/settings/profile', data);
+export const updateCitizenPassword = (data) => api.put('/citizen/settings/password', data);
+export const updateCitizenLocation = (data) => api.put('/citizen/settings/location', data);
+export const updateCitizenNotifications = (data) => api.put('/citizen/settings/notifications', data);
+export const getCitizenActivity = () => api.get('/citizen/settings/activity');
+
+// Official Settings
+export const getOfficialSettings = () => api.get('/official/settings');
+export const updateOfficialProfile = (data) => api.put('/official/settings/profile', data);
+export const updateOfficialPassword = (data) => api.put('/official/settings/password', data);
+export const updateOfficialLocation = (data) => api.put('/official/settings/location', data);
+export const updateOfficialPreferences = (data) => api.put('/official/settings/preferences', data);
+export const getOfficialLogs = (params = {}) => api.get('/official/settings/logs', { params });
 
 export default api;

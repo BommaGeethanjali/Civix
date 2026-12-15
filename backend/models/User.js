@@ -36,6 +36,41 @@ const userSchema = new mongoose.Schema({
   },
   otpExpires: {
     type: Date
+  },
+  // Notification preferences
+  notificationPreferences: {
+    petitionStatusUpdates: {
+      type: Boolean,
+      default: true
+    },
+    pollParticipationReminders: {
+      type: Boolean,
+      default: true
+    },
+    officialResponseNotifications: {
+      type: Boolean,
+      default: true
+    }
+  },
+  // Official-specific preferences
+  governancePreferences: {
+    autoUpdatePetitionStatus: {
+      type: Boolean,
+      default: false
+    },
+    enablePublicComments: {
+      type: Boolean,
+      default: true
+    },
+    notifyOnNewPetitions: {
+      type: Boolean,
+      default: true
+    },
+    reportFrequency: {
+      type: String,
+      enum: ['weekly', 'monthly'],
+      default: 'monthly'
+    }
   }
 }, {
   timestamps: true

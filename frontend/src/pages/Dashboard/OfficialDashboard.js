@@ -3,10 +3,12 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { getProfile, getOfficerDashboard } from '../../services/api';
 import { logout, getUser } from '../../utils/auth';
-import { FaHome, FaFileAlt, FaPoll, FaChartBar, FaCog, FaQuestionCircle, FaBell, FaMapMarkerAlt, FaCheckCircle, FaCalendarAlt, FaBullhorn, FaUserEdit, FaFileContract, FaUsers } from 'react-icons/fa';
+import { FaHome, FaFileAlt, FaPoll, FaChartBar, FaCog, FaQuestionCircle, FaMapMarkerAlt, FaCheckCircle, FaCalendarAlt, FaBullhorn, FaUserEdit, FaFileContract, FaUsers } from 'react-icons/fa';
+import OfficialSettings from '../Settings/OfficialSettings';
 import OfficerPetitions from '../OfficerPetitions/OfficerPetitions';
 import OfficerPolls from '../OfficerPolls/OfficerPolls';
 import OfficialReports from '../Reports/OfficialReports';
+import NotificationDropdown from '../../components/Notifications/NotificationDropdown';
 import './OfficialDashboard.css';
 
 const OfficialDashboard = () => {
@@ -58,7 +60,11 @@ const OfficialDashboard = () => {
 
     const handleLogout = () => {
         logout();
-        navigate('/login');
+        navigate('/login', { replace: true });
+    };
+
+    const handleProfileClick = () => {
+        handleNavigation('settings');
     };
 
     const handleNavigation = (tab) => {
@@ -101,13 +107,7 @@ const OfficialDashboard = () => {
                 return <OfficialReports />;
 
             case 'settings':
-                return (
-                    <div className="coming-soon-wrapper">
-                        <div className="coming-soon-icon">⚙️</div>
-                        <h2>Settings</h2>
-                        <p>Manage your profile settings and preferences.</p>
-                    </div>
-                );
+                return <OfficialSettings />;
 
             default:
                 if (loadingDashboard) {
@@ -343,12 +343,9 @@ const OfficialDashboard = () => {
                     <h1 className="official-navbar-title">Civix</h1>
                 </div>
                 <div className="official-navbar-right">
-                    <button className="official-navbar-bell">
-                        <FaBell />
-                        <span className="notification-badge">3</span>
-                    </button>
+                    <NotificationDropdown />
                     <div className="official-navbar-profile">
-                        <div className="official-navbar-avatar">
+                        <div className="official-navbar-avatar" onClick={handleProfileClick}>
                             {user?.fullName?.charAt(0).toUpperCase()}
                         </div>
                     </div>
