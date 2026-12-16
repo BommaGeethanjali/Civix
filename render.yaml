@@ -1,0 +1,43 @@
+# Render Blueprint: deploys the Civix backend (Node/Express) and frontend (React static site).
+# Values marked "sync: false" are entered in the Render dashboard when the Blueprint is created.
+services:
+  - type: web
+    name: civix-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: EMAIL_USER
+        sync: false
+      - key: EMAIL_PASS
+        sync: false
+      # Frontend URL(s) allowed by CORS, comma-separated, e.g. https://civix-frontend.onrender.com
+      - key: FRONTEND_URL
+        sync: false
+
+  - type: web
+    name: civix-frontend
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: build
+    autoDeploy: true
+    routes:
+      # Send every path to index.html so React Router pages work on refresh
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      # Backend API base URL, e.g. https://civix-backend.onrender.com/api
+      - key: REACT_APP_API_URL
+        sync: false

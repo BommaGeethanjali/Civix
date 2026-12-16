@@ -9,18 +9,25 @@ connectDB();
 
 const app = express();
 
-// CORS FIX
-app.use(cors({
-  origin: [
-    "https://civix-platform.vercel.app",
-    "http://localhost:3000"
-  ],
+// CORS: allow the deployed frontend(s) from FRONTEND_URL (comma-separated) plus local dev
+const allowedOrigins = [
+  "http://localhost:3000",
+  "https://civix-platform.vercel.app", // old Vercel site; remove once Render is live
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((url) => url.trim().replace(/\/$/, ""))
+    .filter(Boolean),
+];
+
+const corsOptions = {
+  origin: allowedOrigins,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
   credentials: true,
-  allowedHeaders: ["Content-Type", "Authorization"]
-}));
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
 
-app.options("*", cors());
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 
 app.use(express.json());
 
