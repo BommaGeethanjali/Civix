@@ -8,7 +8,7 @@ It aims to improve communication between citizens and authorities by providing a
 
 ## 🔗 Live Demo
 
-🌐 https://civix-platform.vercel.app
+🌐 https://civix-backend-f5mi.onrender.com
 
 📂 GitHub Repository:  
 https://github.com/BommaGeethanjali/Civix
