@@ -1,18 +1,28 @@
-# Render Blueprint: deploys the Civix backend (Node/Express) and frontend (React static site).
-# Values marked "sync: false" are entered in the Render dashboard when the Blueprint is created.
+# Render Blueprint: one web service that builds the React frontend and serves it
+# from the Express backend, so the site and the API share one URL
+# (the site at /, the API at /api).
+# Values marked "sync: false" are entered in the Render dashboard.
 services:
   - type: web
     name: civix-backend
     runtime: node
     plan: free
     rootDir: backend
-    buildCommand: npm ci
+    # Redeploy when either the backend or the frontend changes
+    buildFilter:
+      paths:
+        - backend/**
+        - frontend/**
+    buildCommand: cd ../frontend && npm ci && npm run build && cd ../backend && npm ci
     startCommand: npm start
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      # Frontend calls the API on the same site
+      - key: REACT_APP_API_URL
+        value: /api
       - key: MONGODB_URI
         sync: false
       - key: JWT_SECRET
@@ -20,24 +30,4 @@ services:
       - key: EMAIL_USER
         sync: false
       - key: EMAIL_PASS
-        sync: false
-      # Frontend URL(s) allowed by CORS, comma-separated, e.g. https://civix-frontend.onrender.com
-      - key: FRONTEND_URL
-        sync: false
-
-  - type: web
-    name: civix-frontend
-    runtime: static
-    rootDir: frontend
-    buildCommand: npm ci && npm run build
-    staticPublishPath: build
-    autoDeploy: true
-    routes:
-      # Send every path to index.html so React Router pages work on refresh
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      # Backend API base URL, e.g. https://civix-backend.onrender.com/api
-      - key: REACT_APP_API_URL
         sync: false

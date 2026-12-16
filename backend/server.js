@@ -1,3 +1,5 @@
+const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const cors = require('cors');
 const dotenv = require('dotenv');
@@ -9,10 +11,10 @@ connectDB();
 
 const app = express();
 
-// CORS: allow the deployed frontend(s) from FRONTEND_URL (comma-separated) plus local dev
+// CORS: only needed for local dev (React on :3000) or a separately hosted frontend.
+// In production the site is served from this same server, so no CORS is involved.
 const allowedOrigins = [
   "http://localhost:3000",
-  "https://civix-platform.vercel.app", // old Vercel site; remove once Render is live
   ...(process.env.FRONTEND_URL || "")
     .split(",")
     .map((url) => url.trim().replace(/\/$/, ""))
@@ -47,15 +49,29 @@ app.use("/api/reports", require("./routes/reportRoutes"));
 app.use("/api/citizen/settings", require("./routes/citizenSettings"));
 app.use("/api/official/settings", require("./routes/officialSettings"));
 
-// Test route
-app.get('/', (req, res) => {
-  res.json({ message: 'Civix API is running' });
-});
-
 // Health check
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
+
+// Unknown API paths return JSON 404 (not the React page)
+app.use('/api', (req, res) => {
+  res.status(404).json({ message: 'API route not found' });
+});
+
+// Serve the React build (frontend/build) so the site and API share one URL
+const frontendBuild = path.join(__dirname, '..', 'frontend', 'build');
+if (fs.existsSync(frontendBuild)) {
+  app.use(express.static(frontendBuild));
+  // Any other GET goes to index.html so React Router pages work on refresh
+  app.get('*', (req, res) => {
+    res.sendFile(path.join(frontendBuild, 'index.html'));
+  });
+} else {
+  app.get('/', (req, res) => {
+    res.json({ message: 'Civix API is running' });
+  });
+}
 
 // Error handling middleware
 app.use((err, req, res, next) => {
